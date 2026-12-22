@@ -6,7 +6,8 @@ use windows::Win32::System::Power::{
     HPOWERNOTIFY, RegisterSuspendResumeNotification, UnregisterSuspendResumeNotification,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    DEVICE_NOTIFY_WINDOW_HANDLE, PBT_APMRESUMEAUTOMATIC, PBT_APMRESUMESUSPEND, WM_POWERBROADCAST,
+    DEVICE_NOTIFY_WINDOW_HANDLE, PBT_APMRESUMEAUTOMATIC, PBT_APMRESUMESUSPEND, PBT_APMSUSPEND,
+    WM_POWERBROADCAST,
 };
 
 #[derive(Default)]
@@ -24,15 +25,19 @@ impl PowerWatcher {
     }
 
     pub(crate) fn handle_raw_event(&self, msg: u32, w_param: usize, key_hook: &KeyboardHook) {
-        match msg {
-            WM_POWERBROADCAST => {
-                trace!("Power event received: {:#x}", w_param);
+        if msg == WM_POWERBROADCAST {
+            let event = w_param as u32;
+            trace!("Power event received: {:#x}", event);
 
-                if matches!(w_param as u32, PBT_APMRESUMESUSPEND | PBT_APMRESUMEAUTOMATIC) {
-                    key_hook.reset();
+            match event {
+                PBT_APMRESUMESUSPEND | PBT_APMRESUMEAUTOMATIC => {
+                    key_hook.install();
                 }
+                PBT_APMSUSPEND => {
+                    key_hook.uninstall();
+                }
+                _ => {}
             }
-            _ => {}
         }
     }
 }

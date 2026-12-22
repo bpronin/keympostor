@@ -54,10 +54,10 @@ impl KeyboardHook {
         SUPPRESSED_KEYS.replace(FxHashSet::from_iter(keys.iter().cloned()));
     }
 
-    pub fn reset(&self) {
-        trace!("Resetting keyboard state");
-        KEYBOARD_STATE.replace(KeyboardState::default());
-    }
+    // pub fn reset(&self) {
+    //     trace!("Resetting keyboard state");
+    //     KEYBOARD_STATE.replace(KeyboardState::default());
+    // }
 }
 
 impl Drop for KeyboardHook {

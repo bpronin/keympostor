@@ -289,6 +289,8 @@ impl App {
     }
 
     pub(crate) fn on_reset_keyboard_state(&self) {
-        self.key_hook.reset()
+        // self.key_hook.reset()
+        self.key_hook.uninstall();
+        self.key_hook.install();
     }
 }
