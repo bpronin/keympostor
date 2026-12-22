@@ -50,7 +50,7 @@ impl MainWindow {
         Label::builder()
             .parent(&self.window)
             .text("*")
-            .font(Some(&INFO_LABEL_FONT))
+             .font(Some(&INFO_LABEL_FONT))
             .build(&mut self.key_event_label)?;
 
         self.test_editor.build(&mut self.window)?;

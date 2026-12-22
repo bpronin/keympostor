@@ -2,11 +2,13 @@ use crate::app::App;
 use crate::rs;
 use crate::ui::res::RESOURCES;
 use crate::ui::res_ids::IDS_APP_ALREADY_RUNNING;
-use crate::ui::style::display_font;
 use crate::ui::utils::show_warn_message;
 use crate::util::is_app_running;
 use native_windows_gui as nwg;
 use std::rc::Rc;
+use windows::Win32::UI::HiDpi::{
+    DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext,
+};
 
 #[derive(Default)]
 pub struct AppUI {
@@ -15,8 +17,11 @@ pub struct AppUI {
 
 impl AppUI {
     pub(crate) fn build(mut app: App) -> Self {
+        // Включаем четкий рендеринг для современных мониторов и Windows 10/11
+        unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) }
+            .unwrap();
+
         nwg::init().expect("Failed to init Native Windows GUI.");
-        nwg::Font::set_global_default(Some(display_font(17)));
 
         app.window.build().expect("Failed to build main window.");
 

@@ -24,3 +24,10 @@ criterion = "0.8.2"
 [[bench]]
 name = "benchmarks"
 harness = false
+
+[profile.release]
+opt-level = "z"     # Оптимизация по размеру
+lto = true          # Link Time Optimization
+codegen-units = 1
+strip = true        # Удаление отладочных символов
+panic = "abort"

@@ -12,24 +12,12 @@ pub static INFO_LABEL_FONT: LazyLock<Font> = LazyLock::new(|| {
     font
 });
 
-pub static BIG_MONO_FONT: LazyLock<Font> = LazyLock::new(|| mono_font(18));
-
-pub(crate) fn display_font(size: u32) -> Font {
-    let mut font = Font::default();
-    Font::builder()
-        .family("Segoe UI")
-        .size(size)
-        .build(&mut font)
-        .expect("Failed to build font");
-    font
-}
-
-fn mono_font(size: u32) -> Font {
+pub static BIG_MONO_FONT: LazyLock<Font> = LazyLock::new(|| {
     let mut font = Font::default();
     Font::builder()
         .family("Consolas")
-        .size(size)
+        .size(18)
         .build(&mut font)
         .expect("Failed to build font");
     font
-}
+});
