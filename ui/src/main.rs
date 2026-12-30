@@ -1,10 +1,14 @@
-#![cfg_attr(not(feature = "console"), windows_subsystem = "windows")] /* hides the console window */
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use crate::app::App;
 use crate::ui::app_ui::AppUI;
+use crate::ui::res::RESOURCES;
+use crate::ui::res_ids::IDS_APP_ALREADY_RUNNING;
 use chrono::Local;
-use fern::colors::{Color, ColoredLevelConfig};
 use fern::Dispatch;
+use fern::colors::{Color, ColoredLevelConfig};
 use log::LevelFilter::{Trace, Warn};
+use safe_windows::process::ensure_single_instance;
 use std::error::Error;
 use std::fs::File;
 use std::io::stdout;
@@ -14,21 +18,12 @@ mod app;
 mod indicator;
 mod kb_watch;
 mod layout;
+mod power_watch;
 mod profile;
 mod settings;
 mod ui;
 mod util;
 mod win_watch;
-mod power_watch;
-
-fn main() {
-    log_panics::init();
-    setup_logger().expect("Failed to initialize logger.");
-
-    let app = App::default();
-    let ui = AppUI::build(app);
-    ui.run();
-}
 
 fn setup_logger() -> Result<(), Box<dyn Error>> {
     let colors = ColoredLevelConfig::new()
@@ -71,13 +66,18 @@ fn setup_logger() -> Result<(), Box<dyn Error>> {
         .chain(file_config)
         .apply()?;
 
-    /*
-        error!("Error message");
-        info!("Info message");
-        debug!("Debug message");
-        warn!("Warn message");
-        trace!("Trace message");
-    */
-
     Ok(())
+}
+
+fn main() {
+    if !ensure_single_instance(Some(rs!(IDS_APP_ALREADY_RUNNING)), None).unwrap() {
+        return;
+    }
+
+    log_panics::init();
+    setup_logger().expect("Failed to initialize logger.");
+
+    let app = App::default();
+    let ui = AppUI::build(app);
+    ui.run();
 }

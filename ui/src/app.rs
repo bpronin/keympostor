@@ -19,6 +19,9 @@ use native_windows_gui::{ControlHandle, Event, stop_thread_dispatch};
 use std::cell::RefCell;
 use std::ops::DerefMut;
 use std::rc::Rc;
+use safe_windows::process::OUTSIDE_CLOSE;
+use windows::Win32::UI::WindowsAndMessaging;
+use WindowsAndMessaging::WM_CLOSE;
 use ui::utils;
 use utils::drain_timer_msg_queue;
 
@@ -97,9 +100,16 @@ impl App {
     }
 
     pub(crate) fn handle_raw_event(&self, msg: u32, w_param: usize, l_param: isize) {
-        self.power_watcher.handle_raw_event(msg, w_param, &self.key_hook);
-        
+        self.power_watcher
+            .handle_raw_event(msg, w_param, &self.key_hook);
+
         match msg {
+            WM_CLOSE => {
+                if w_param == OUTSIDE_CLOSE {
+                    warn!("Application closed from outside");
+                    self.on_app_exit()
+                }
+            }
             WM_KEY_HOOK_NOTIFY => {
                 let notification = unsafe { &*(l_param as *const KeyEventNotification) };
                 self.on_key_hook_notify(notification)
@@ -180,11 +190,10 @@ impl App {
             settings.layout_autoswitch_enabled,
         );
 
-
         self.window.set_layouts(&self.layouts.borrow());
         self.update_window();
 
-        #[cfg(feature = "debug")]
+        #[cfg(debug_assertions)]
         self.window.set_visible(true);
     }
 
@@ -260,8 +269,8 @@ impl App {
 
     pub(crate) fn on_window_close(&self) {
         self.update_window();
-        #[cfg(feature = "debug")]
-        self.on_app_exit()
+        // #[cfg(debug_assertions)]
+        // self.on_app_exit()
     }
 
     pub(crate) fn on_app_exit(&self) {

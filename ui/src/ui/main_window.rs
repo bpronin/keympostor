@@ -1,5 +1,6 @@
 use crate::app::App;
 use crate::layout::{KeyTransformLayout, TransformLayouts};
+use crate::profile::Profile;
 use crate::settings::MainWindowSettings;
 use crate::ui::layout_view::LayoutView;
 use crate::ui::log_view::LogView;
@@ -19,7 +20,6 @@ use native_windows_gui::{
     ControlHandle, Event, FlexboxLayout, Label, NwgError, Tab, TabsContainer, Window, WindowFlags,
 };
 use windows::Win32::Foundation::HWND;
-use crate::profile::Profile;
 
 #[derive(Default)]
 pub(crate) struct MainWindow {
@@ -50,7 +50,7 @@ impl MainWindow {
         Label::builder()
             .parent(&self.window)
             .text("*")
-             .font(Some(&INFO_LABEL_FONT))
+            .font(Some(&INFO_LABEL_FONT))
             .build(&mut self.key_event_label)?;
 
         self.test_editor.build(&mut self.window)?;
@@ -219,10 +219,11 @@ impl MainWindow {
             layout.title
         );
 
-        #[cfg(not(feature = "debug"))]
+        #[cfg(not(debug_assertions))]
         self.window.set_text(title.as_str());
 
-        #[cfg(feature = "debug")]
-        self.window.set_text(&format!("{} - DEBUG", title))
+        #[cfg(debug_assertions)]
+        self.window
+            .set_text(&format!("{} - DEBUG ASSERTIONS", title))
     }
 }

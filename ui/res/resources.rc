@@ -61,7 +61,7 @@ BEGIN
     IDS_VIRTUAL_KEY "Virtual key"
     IDS_SCAN_CODE "Scan code"
 //    IDS_NO_PROFILE "No profile"
-    IDS_APP_ALREADY_RUNNING "Application is already running."
+    IDS_APP_ALREADY_RUNNING "Application is already running. Restart?"
     IDS_FAILED_LOAD_SETTINGS "Failed to load settings"
     IDS_FAILED_LOAD_PROFILES "Failed to load profiles"
     IDS_FAILED_LOAD_LAYOUTS "Failed to load layouts"

@@ -11,6 +11,7 @@ path = "src/main.rs"
 [dependencies]
 lib = { path = "../lib" }
 lomen-core = { path = "../../lomen/lomen-core" }
+safe_windows = { path = "../../safe_windows", features = ["process"]}
 log = "0.4.28"
 fern = { version = "0.7.1", features = ["colored"] }
 chrono = "0.4.43"
@@ -27,8 +28,7 @@ regex = "1.12.2"
 embed-resource = "3"
 
 [features]
-debug = []
-console = []
+logging = []
 
 [profile.release]
 opt-level = "z"     # Оптимизация по размеру
